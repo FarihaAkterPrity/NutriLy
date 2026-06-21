@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TasteCanvas — Michelin-Grade Culinary Companion</title>
+  <meta name="description" content="Experience TasteCanvas, a premium digital culinary companion. Discover gourmet recipes, dynamic portion scaling, and a voice-guided Zen cooking assistant.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#B89047">
+  <!-- Load local Bangladeshi recipes module first -->
+  <script src="bangladeshi_recipes.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-container">
+      <a href="#" class="logo" id="brandLogo">
+        TASTE<span>CANVAS</span>
+      </a>
+
+      <!-- Search Input -->
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search recipes (e.g. Biryani, Korma, Chicken)..." aria-label="Search recipes">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-controls">
+        <!-- Tab Navigation Buttons for Desktop/Mobile Header -->
+        <nav class="app-nav-tabs">
+          <button class="nav-tab active" data-tab="feed">Feed</button>
+          <button class="nav-tab" data-tab="planner">Planner</button>
+          <button class="nav-tab" data-tab="shopping">Shopping</button>
+          <button class="nav-tab" data-tab="submissions">Curations</button>
+        </nav>
+
+        <!-- User Profile Trigger Button -->
+        <button class="theme-toggle-btn" id="profileToggleBtn" aria-label="User Account Profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Theme">
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PWA Offline / Install Banner Notification -->
+  <div class="pwa-banner" id="pwaBanner">
+    <div class="pwa-banner-content">
+      <span class="pwa-banner-icon">✨</span>
+      <p>Install TasteCanvas for a full premium offline experience!</p>
+    </div>
+    <div class="pwa-banner-actions">
+      <button class="btn-pwa-action" id="pwaInstallBtn">Install</button>
+      <button class="btn-pwa-dismiss" id="pwaDismissBtn">Dismiss</button>
+    </div>
+  </div>
+
+  <main>
+    
+    <!-- ==================== TAB 1: CURATED FEED ==================== -->
+    <div class="tab-content active" id="tabContent-feed">
+      <!-- CATEGORIES FILTER BAR -->
+      <section class="categories-container" aria-label="Recipe Categories">
+        <div class="categories-list" id="categoriesList">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- FEATURED RECIPE OF THE DAY -->
+      <section id="featuredSection" class="recipe-section" aria-label="Featured Recipe">
+        <h2 class="recipe-section-title">Chef's Daily Feature</h2>
+        <div id="featuredCardContainer">
+          <div class="loading-wrapper">
+            <div class="spinner"></div>
+            <p class="loading-text">Selecting today's signature culinary piece...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECIPE ARCHIVE GRID -->
+      <section class="recipe-section" style="margin-top: var(--spacing-lg);" aria-label="Recipe Grid">
+        <h2 class="recipe-section-title" id="gridTitle">Curated Culinary Gallery</h2>
+        <div class="recipes-grid" id="recipesGrid">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: MEAL PLANNER ==================== -->
+    <div class="tab-content" id="tabContent-planner">
+      <section class="planner-section">
+        <div class="planner-header-row">
+          <h2 class="recipe-section-title">Meal Planning Calendar</h2>
+          <button class="btn-premium" id="clearPlannerBtn" style="font-size:0.85rem; padding: 0.5rem 1rem;">Clear Calendar</button>
+        </div>
+        <p class="section-description">Design your culinary schedule for the week. Drag or assign recipes to breakfast, lunch, and dinner to aggregate macro goals.</p>
+        
+        <!-- Nutrition Targets Totals Summary for Planner -->
+        <div class="planner-nutrition-summary">
+          <div class="summary-card">
+            <span class="summary-label">Aggregated Calories</span>
+            <span class="summary-value" id="planTotalCalories">0 Kcal</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Carbs</span>
+            <span class="summary-value" id="planTotalCarbs">0g</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Protein</span>
+            <span class="summary-value" id="planTotalProtein">0g</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Fats</span>
+            <span class="summary-value" id="planTotalFats">0g</span>
+          </div>
+        </div>
+
+        <!-- Weekly Calendar Grid -->
+        <div class="weekly-calendar-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: SHOPPING LIST ==================== -->
+    <div class="tab-content" id="tabContent-shopping">
+      <section class="shopping-section">
+        <div class="shopping-header-row">
+          <h2 class="recipe-section-title">Aggregated Shopping List</h2>
+          <div class="shopping-actions">
+            <button class="btn-premium" id="downloadShoppingBtn" style="font-size:0.85rem; padding: 0.5rem 1rem; display: flex; align-items:center; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download List
+            </button>
+            <button class="btn-premium" id="shareShoppingBtn" style="font-size:0.85rem; padding: 0.5rem 1rem; display: flex; align-items:center; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              Share List
+            </button>
+          </div>
+        </div>
+        <p class="section-description">Auto-compiled raw ingredients required for your planned meals, adjusted and scaled dynamically to match your planned portions.</p>
+        
+        <div class="shopping-list-card">
+          <ul class="shopping-checklist" id="shoppingChecklist">
+            <!-- Loaded dynamically based on planner -->
+            <li class="empty-list-msg">Your meal plan is empty. Plan some recipes to generate a shopping list.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 4: MY SUBMISSIONS ==================== -->
+    <div class="tab-content" id="tabContent-submissions">
+      <section class="submissions-section">
+        <div class="submissions-header-row">
+          <h2 class="recipe-section-title">My Custom Creations</h2>
+          <button class="btn-premium" id="openRecipeFormBtn">Submit New Recipe</button>
+        </div>
+        <p class="section-description">Manage and browse recipes that you have personally crafted. These creations integrate into your local searches and meal planner.</p>
+
+        <div class="recipes-grid" id="customRecipesGrid">
+          <!-- Loaded dynamically -->
+          <div class="empty-list-msg" style="grid-column:1/-1; padding: var(--spacing-xl) 0;">No custom recipes submitted yet. Click "Submit New Recipe" to draft your first culinary piece.</div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- RECIPE SUBMISSION FORM MODAL -->
+  <div class="modal-overlay" id="recipeSubmissionModal" role="dialog" aria-modal="true">
+    <div class="modal-container" style="max-width: 700px;">
+      <button class="modal-close-btn" id="formCloseBtn" aria-label="Close form">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div style="padding: var(--spacing-lg);">
+        <h3 class="recipe-section-title" style="margin-bottom:var(--spacing-md)">Submit Custom Masterpiece</h3>
+        
+        <form class="recipe-submission-form" id="recipeSubmissionForm">
+          <div class="form-group">
+            <label for="formTitle" class="form-label">Recipe Title</label>
+            <input type="text" id="formTitle" class="form-input" placeholder="e.g. Spicy Mustard Ilish" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formCategory" class="form-label">Category</label>
+              <select id="formCategory" class="form-input" required>
+                <option value="Beef">Beef</option>
+                <option value="Chicken">Chicken</option>
+                <option value="Seafood">Seafood</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Dessert">Dessert</option>
+                <option value="Side">Side / Street Food</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="formPrepTime" class="form-label">Prep Time (mins)</label>
+              <input type="number" id="formPrepTime" class="form-input" placeholder="e.g. 30" min="5" max="300" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formImage" class="form-label">Recipe Image (Upload)</label>
+            <div class="custom-file-upload">
+              <input type="file" id="formImage" accept="image/*" required>
+              <span>Choose Image File...</span>
+            </div>
+            <div class="image-preview-container" id="imagePreviewContainer">
+              <img id="formImagePreview" src="" alt="Upload Preview">
+            </div>
+          </div>
+
+          <!-- Dynamic Ingredients Adder -->
+          <div class="form-group">
+            <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+              Ingredients
+              <button type="button" class="btn-form-adder" id="addIngRowBtn">+ Add Ingredient</button>
+            </label>
+            <div class="dynamic-form-list" id="formIngredientsList">
+              <div class="form-list-row">
+                <input type="text" placeholder="Quantity e.g. 1/2 cup or 200g" class="form-input form-ing-measure" required>
+                <input type="text" placeholder="Ingredient name e.g. Flour" class="form-input form-ing-name" required>
+                <button type="button" class="btn-row-remove" aria-label="Remove ingredient">×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Instructions Adder -->
+          <div class="form-group">
+            <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+              Preparation Steps
+              <button type="button" class="btn-form-adder" id="addStepRowBtn">+ Add Step</button>
+            </label>
+            <div class="dynamic-form-list" id="formStepsList">
+              <div class="form-list-row-vertical">
+                <span class="vertical-row-num">1</span>
+                <textarea placeholder="Preheat oven and prepare..." class="form-input form-step-text" rows="2" required></textarea>
+                <button type="button" class="btn-row-remove-vertical" aria-label="Remove step">×</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-premium btn-full" style="margin-top:var(--spacing-md)">Publish to My Curations</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER PROFILE MODAL & SYNC CONTROLLER -->
+  <div class="modal-overlay" id="userProfileModal" role="dialog" aria-modal="true">
+    <div class="modal-container" style="max-width: 440px;">
+      <button class="modal-close-btn" id="profileCloseBtn" aria-label="Close profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="profile-card-content">
+        <div class="profile-avatar-container">
+          <div class="profile-avatar">👨‍🍳</div>
+        </div>
+        <h3 class="profile-name" id="profileDisplayName">Gastronomer Guest</h3>
+        <p class="profile-rank">Michelin Apprentice</p>
+
+        <!-- Mock Sync Status Indicator -->
+        <div class="profile-sync-panel">
+          <div class="sync-status-row">
+            <div class="sync-indicator-dot synced" id="syncStatusDot"></div>
+            <span class="sync-text" id="syncStatusText">Synced with Cloud Cache</span>
+          </div>
+          <p class="sync-time" id="syncTimeText">Last backed up: Just now</p>
+        </div>
+
+        <div class="profile-stats-grid">
+          <div class="profile-stat-box">
+            <span class="stat-num" id="statSavedCount">0</span>
+            <span class="stat-label">Planner Meals</span>
+          </div>
+          <div class="profile-stat-box">
+            <span class="stat-num" id="statCustomCount">0</span>
+            <span class="stat-label">Submissions</span>
+          </div>
+          <div class="profile-stat-box">
+            <span class="stat-num" id="statReviewsCount">0</span>
+            <span class="stat-label">My Reviews</span>
+          </div>
+        </div>
+
+        <!-- Sync backup triggers -->
+        <div class="profile-actions-list">
+          <button class="profile-action-btn" id="btnExportSync" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <span>Backup Data (Export JSON)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </button>
+          
+          <button class="profile-action-btn" id="btnImportTrigger" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <span>Restore Data (Import JSON)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;">
+
+          <button class="profile-action-btn" id="btnSimulateCloudSync" style="background:var(--accent-light); color:var(--accent-gold-hover); font-weight:600; display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <span>Trigger Force Cloud Sync</span>
+            <svg class="sync-spinner-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TO CALENDAR SELECTOR MODAL -->
+  <div class="modal-overlay" id="addToCalendarModal" role="dialog" aria-modal="true" style="z-index: 1050;">
+    <div class="modal-container" style="max-width: 320px;">
+      <button class="modal-close-btn" id="calendarSelectorCloseBtn" style="width:30px; height:30px; font-size:1rem;">×</button>
+      <div style="padding: var(--spacing-md);">
+        <h4 class="section-subtitle" style="font-size:1.15rem; margin-bottom:var(--spacing-sm)">Schedule Meal</h4>
+        <div class="form-group">
+          <label class="form-label" for="selectDay">Day of Week</label>
+          <select id="selectDay" class="form-input">
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="selectMealSlot">Meal Time</label>
+          <select id="selectMealSlot" class="form-input">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+          </select>
+        </div>
+        <button class="btn-premium btn-full" id="confirmAddScheduleBtn" style="margin-top:var(--spacing-sm)">Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPE DETAIL MODAL -->
+  <div class="modal-overlay" id="recipeDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Dynamic Details Container (will render details template + Ratings UI in app.js) -->
+      <div id="modalDetailsContainer"></div>
+    </div>
+  </div>
+
+  <!-- ZEN COOKING MODE OVERLAY -->
+  <div class="zen-overlay" id="zenCookingOverlay" role="dialog" aria-modal="true">
+    <div class="zen-progress-bar" id="zenProgressBar"></div>
+    
+    <div class="zen-header">
+      <div class="zen-logo">
+        TASTE<span>CANVAS</span> <span>Zen Mode</span>
+      </div>
+      <button class="btn-zen-exit" id="zenExitBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        Exit Zen Mode
+      </button>
+    </div>
+
+    <div class="zen-content-container">
+      <div class="zen-step-count" id="zenStepCount">Step 1 of 6</div>
+
+      <!-- Main Step Instruction -->
+      <div class="zen-step-display">
+        <div class="zen-step-instruction" id="zenStepInstruction">
+          Preheat the oven to 200°C (400°F). Line a large baking sheet with parchment paper.
+        </div>
+        <div class="zen-step-subtext" id="zenStepSubtext">
+          Say "next" or press Space to continue.
+        </div>
+      </div>
+
+      <!-- Step Countdown Timer -->
+      <div class="zen-timer-widget" id="zenTimerWidget">
+        <svg class="timer-circle-svg">
+          <circle class="timer-bg-circle" cx="70" cy="70" r="60"></circle>
+          <circle class="timer-fill-circle" id="zenTimerCircle" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="timer-numeric" id="zenTimerNumeric">05:00</div>
+        
+        <div class="timer-controls-overlay">
+          <button class="btn-timer-icon" id="zenTimerPlayPauseBtn" aria-label="Pause timer">
+            <svg id="zenTimerPlayPauseIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
+            </svg>
+          </button>
+          <button class="btn-timer-icon" id="zenTimerResetBtn" aria-label="Reset timer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Interaction Wave Ring & Indicator -->
+      <div class="voice-indicator-section">
+        <div class="voice-visualizer" id="voiceVisualizer">
+          <div class="wave-ring"></div>
+          <div class="wave-ring"></div>
+          <div class="wave-ring"></div>
+          <button class="voice-core-btn" id="voiceToggleBtn" aria-label="Toggle Voice Control">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="voice-status-text" id="voiceStatusText">Voice Commands: OFF</div>
+      </div>
+    </div>
+
+    <!-- Help Info overlay/tooltip -->
+    <button class="btn-zen-help" id="zenHelpBtn" aria-label="Show Voice Commands Help">?</button>
+    <div class="zen-help-tooltip" id="zenHelpTooltip">
+      <div class="zen-help-title">Voice Navigation Commands</div>
+      <div class="zen-help-cmd"><span class="cmd-name">"next"</span> <span>Advance step</span></div>
+      <div class="zen-help-cmd"><span class="cmd-name">"back"</span> <span>Previous step</span></div>
+      <div class="zen-help-cmd"><span class="cmd-name">"repeat"</span> <span>Read step again</span></div>
+      <div class="zen-help-cmd"><span class="cmd-name">"pause" / "stop"</span> <span>Pause current timer</span></div>
+      <div class="zen-help-cmd"><span class="cmd-name">"start" / "play"</span> <span>Resume timer</span></div>
+      <div class="zen-help-cmd"><span class="cmd-name">"exit" / "close"</span> <span>Exit Zen Cooking</span></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
